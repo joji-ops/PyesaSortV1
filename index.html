@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Sort &amp; Merge Tool</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-content">
+        <h1>🔢 Number Sort &amp; Merge Tool</h1>
+        <p class="subtitle">Sort, scan, and merge numbers — all in your browser</p>
+      </div>
+      <div class="header-actions">
+        <button id="settingsBtn" class="icon-btn" title="OCR Settings" aria-label="OCR Settings">⚙️</button>
+        <button id="darkModeToggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- COLUMN 1 -->
+      <section class="card" id="col1Card">
+        <div class="card-header">
+          <h2>Column 1</h2>
+          <div class="lens-wrap">
+            <button class="lens-btn" id="lensBtn1" title="Scan numbers with camera/image">
+              🔍📷
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <label for="col1Count">How many numbers do you want to enter?</label>
+          <div class="input-row">
+            <input type="number" id="col1Count" min="1" max="50" placeholder="e.g. 5" />
+            <button class="btn btn-primary" id="col1GoBtn">Go</button>
+          </div>
+        </div>
+
+        <div class="fields-grid" id="col1Fields"></div>
+
+        <p class="count-display" id="col1CountDisplay"></p>
+
+        <div class="ocr-status" id="col1OcrStatus"></div>
+
+        <input type="file" id="col1CameraInput" accept="image/*" capture="environment" hidden />
+        <input type="file" id="col1GalleryInput" accept="image/*" hidden />
+      </section>
+
+      <!-- COLUMN 2 -->
+      <section class="card" id="col2Card">
+        <div class="card-header">
+          <h2>Column 2</h2>
+          <div class="lens-wrap">
+            <button class="lens-btn" id="lensBtn2" title="Scan numbers with camera/image">
+              🔍📷
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <label for="col2Select">Select number set</label>
+          <div class="input-row">
+            <select id="col2Select">
+              <option value="">-- Choose an option --</option>
+              <option value="12">12 Numbers</option>
+              <option value="14">14 Numbers</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fields-grid" id="col2Fields"></div>
+
+        <p class="count-display" id="col2CountDisplay"></p>
+
+        <div class="ocr-status" id="col2OcrStatus"></div>
+
+        <input type="file" id="col2CameraInput" accept="image/*" capture="environment" hidden />
+        <input type="file" id="col2GalleryInput" accept="image/*" hidden />
+      </section>
+
+      <!-- ACTION BUTTONS -->
+      <div class="actions">
+        <button class="btn btn-primary btn-large" id="processBtn">⚙️ Process</button>
+        <button class="btn btn-secondary btn-large" id="resetBtn">♻️ Reset</button>
+        <button class="btn btn-secondary btn-large" id="exportBtn">⬇️ Export CSV</button>
+      </div>
+
+      <!-- RESULTS -->
+      <section class="card results-card" id="resultsCard" hidden>
+        <h2>Results</h2>
+
+        <div class="result-block">
+          <h3>Sorted Column 1 <span class="badge" id="result1Count"></span></h3>
+          <div class="result-list" id="result1List"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>Sorted Column 2 <span class="badge" id="result2Count"></span></h3>
+          <div class="result-list" id="result2List"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>Combined Sorted Numbers <span class="badge" id="resultCombinedCount"></span></h3>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-red"></span> Column 1</span>
+            <span class="legend-item"><span class="dot dot-green"></span> Column 2</span>
+          </div>
+          <div class="result-list" id="resultCombinedList"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Sorting and merging happen locally in your browser. Scanned images are sent to the free OCR.space API for text recognition.</p>
+    </footer>
+  </div>
+
+  <!-- OCR Modal -->
+  <div class="modal-overlay" id="ocrModal" hidden>
+    <div class="modal">
+      <h3>Scanning Image…</h3>
+      <div class="spinner"></div>
+      <p id="ocrModalText">Uploading image to OCR service...</p>
+      <button class="btn btn-secondary" id="ocrCancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- OCR Review Modal -->
+  <div class="modal-overlay" id="reviewModal" hidden>
+    <div class="modal review-modal">
+      <h3>Review Detected Numbers</h3>
+      <p class="review-subtitle">Check, edit, add, or remove numbers before they're filled in.</p>
+      <div class="review-list" id="reviewList"></div>
+      <button class="btn btn-secondary" id="reviewAddBtn">➕ Add number</button>
+      <div class="review-actions">
+        <button class="btn btn-secondary" id="reviewCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="reviewConfirmBtn">Fill Fields</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal settings-modal">
+      <h3>OCR Settings</h3>
+      <p class="review-subtitle">
+        Numbers are scanned using the free
+        <a href="https://ocr.space/ocrapi" target="_blank" rel="noopener">OCR.space</a>
+        API. Get your own free API key (25,000 requests/month) and paste it below so scans
+        use your own quota.
+      </p>
+      <label for="ocrApiKeyInput">OCR.space API Key</label>
+      <div class="input-row">
+        <input type="text" id="ocrApiKeyInput" placeholder="e.g. K8XXXXXXXXXXXXX" />
+      </div>
+      <p class="review-subtitle">
+        Leave blank to use the shared demo key (<code>helloworld</code>) — works for light use, but is rate
+        limited by OCR.space across all users.
+      </p>
+      <div class="review-actions">
+        <button class="btn btn-secondary" id="settingsCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="settingsSaveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Camera Modal -->
+  <div class="camera-overlay" id="cameraModal" hidden>
+    <div class="camera-view">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="cameraCanvas" hidden></canvas>
+
+      <div class="camera-top-bar">
+        <button class="camera-icon-btn" id="cameraCloseBtn" aria-label="Close camera" title="Close">✕</button>
+        <span class="camera-label" id="cameraLabel">Scan Numbers</span>
+        <button class="camera-icon-btn" id="cameraSwitchBtn" aria-label="Switch camera" title="Switch camera" hidden>🔄</button>
+      </div>
+
+      <div class="camera-error" id="cameraError" hidden>
+        <p id="cameraErrorText"></p>
+        <button class="btn btn-secondary" id="cameraFallbackBtn">Open Device Camera App</button>
+        <button class="btn btn-secondary" id="cameraErrorGalleryBtn">Choose from Gallery</button>
+      </div>
+
+      <div class="camera-bottom-bar">
+        <button class="camera-gallery-btn" id="cameraGalleryBtn" aria-label="Choose from gallery" title="Choose from gallery">🖼️</button>
+        <button class="camera-shutter-btn" id="cameraShutterBtn" aria-label="Take photo" title="Take photo"></button>
+        <div class="camera-bottom-spacer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
